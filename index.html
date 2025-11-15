@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Quiz: Gonorreia – Conhecer é se Proteger!</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: #222;
+            padding: 20px;
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .card {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 0.6s ease;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .stats-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .progress { 
+            height: 18px;
+            background: rgba(102, 126, 234, 0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress > .bar { 
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width .5s ease;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.5);
+        }
+        
+        .question-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+        }
+        
+        .question { 
+            font-weight: 700;
+            font-size: 1.35rem;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .options { 
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .option-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 16px 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+        }
+        
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            border-color: #667eea;
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .option-btn:hover:not(:disabled)::before {
+            left: 100%;
+        }
+        
+        .option-btn:disabled { 
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .option-btn.correct {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border-color: #11998e;
+            animation: pulse 0.5s ease;
+        }
+        
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            border-color: #eb3349;
+        }
+        
+        .feedback { 
+            min-height: 50px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            animation: fadeIn 0.4s ease;
+            font-weight: 500;
+        }
+        
+        .feedback.success {
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.15) 0%, rgba(56, 239, 125, 0.15) 100%);
+            color: #0d7563;
+            border-left: 4px solid #11998e;
+        }
+        
+        .feedback.error {
+            background: linear-gradient(135deg, rgba(235, 51, 73, 0.15) 0%, rgba(244, 92, 67, 0.15) 100%);
+            color: #a82434;
+            border-left: 4px solid #eb3349;
+        }
+        
+        .actions { 
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn { 
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .btn-primary { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-ghost { 
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+        
+        .btn-ghost:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .completion-card {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .completion-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .completion-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .completion-score {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .performance-badge {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        @media(max-width:600px){
+            .card { padding: 25px; }
+            h1 { font-size: 1.6rem; }
+            .question { font-size: 1.15rem; }
+            .stats-row { flex-direction: column; }
+            .stat-card { padding: 12px; }
+            .stat-value { font-size: 1.5rem; }
+            .actions { flex-direction: column; }
+            .btn { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card" id="card">
+        <div class="header">
+            <h1>🏥 Gonorreia – Conhecer é se Proteger!</h1>
+            <p class="subtitle">Teste seus conhecimentos sobre prevenção e cuidados com a saúde</p>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Questão</div>
+                <div class="stat-value" id="questionNumber">1/10</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pontuação</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Progresso</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress">
+                <div class="bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div class="question" id="question">Carregando pergunta...</div>
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="nextBtn" style="display:none;">Próxima Questão →</button>
+            <button class="btn btn-ghost" id="restartBtn">🔄 Reiniciar Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "O que causa a gonorreia?",
+                options: [
+                    "Bactéria Chlamydia trachomatis",
+                    "Bactéria Neisseria gonorrhoeae",
+                    "Vírus HPV",
+                    "Protozoário Trichomonas vaginalis"
+                ],
+                correct: 1,
+                feedback: "A Neisseria gonorrhoeae é a bactéria específica responsável pela gonorreia."
+            },
+            {
+                question: "Como ocorre a transmissão da gonorreia na maioria dos casos?",
+                options: [
+                    "Principalmente por contato sexual sem preservativo",
+                    "Por compartilhar toalhas em piscinas públicas",
+                    "Por beijo prolongado com portador assintomático",
+                    "Por ingestão de água contaminada"
+                ],
+                correct: 0,
+                feedback: "A transmissão sexual desprotegida é a principal via de contágio da gonorreia."
+            },
+            {
+                question: "Qual é um sintoma típico da gonorreia em homens?",
+                options: [
+                    "Dor ao urinar e secreção uretral",
+                    "Episódios de tontura sem relação com atividade física",
+                    "Dores musculares generalizadas",
+                    "Perda imediata de apetite"
+                ],
+                correct: 0,
+                feedback: "Dor ao urinar e secreção uretral são os sintomas mais característicos em homens."
+            },
+            {
+                question: "Qual medida reduz significativamente o risco de contrair gonorreia?",
+                options: [
+                    "Uso de preservativo em todas as relações sexuais",
+                    "Tomar antibiótico profilático semanal",
+                    "Lavar-se apenas com água morna após o sexo",
+                    "Tomar suplementos vitamínicos para imunidade"
+                ],
+                correct: 0,
+                feedback: "O uso consistente de preservativos é a medida preventiva mais eficaz."
+            },
+            {
+                question: "Se desconfiar de infecção, qual é a atitude mais indicada?",
+                options: [
+                    "Procurar atendimento médico e realizar exames",
+                    "Tomar antibiótico empírico sem orientação",
+                    "Esperar 1 mês para ver se melhora sozinho",
+                    "Usar apenas remédios naturais e chás"
+                ],
+                correct: 0,
+                feedback: "Procurar avaliação médica profissional é fundamental para diagnóstico correto e tratamento adequado."
+            },
+            {
+                question: "Qual esquema terapêutico tem sido recomendado em protocolos para gonorreia?",
+                options: [
+                    "Ceftriaxona (injeção) frequentemente associada a azitromicina oral",
+                    "Uso isolado de antivirais orais",
+                    "Somente pomadas tópicas",
+                    "Somente anti-inflamatórios não esteroidais"
+                ],
+                correct: 0,
+                feedback: "Antibióticos específicos como ceftriaxona são indicados. Sempre siga a orientação médica atualizada."
+            },
+            {
+                question: "Após relação sexual desprotegida, qual é a ação mais adequada?",
+                options: [
+                    "Fazer testes para ISTs e procurar orientação de saúde",
+                    "Tomar qualquer antibiótico disponível em casa",
+                    "Duvidar que algo possa ter acontecido se estiver sem sintomas",
+                    "Evitar contato com o parceiro por 2 semanas sem testar"
+                ],
+                correct: 0,
+                feedback: "Realizar testagem precoce é essencial para diagnóstico e prevenção de complicações."
+            },
+            {
+                question: "Qual complicação pode ocorrer em homens se a gonorreia não for tratada?",
+                options: [
+                    "Epididimite ou prostatite com dor e risco de sequela",
+                    "Aumento do risco de diabetes tipo 2",
+                    "Perda de visão gradual",
+                    "Perda de peso súbita inexplicável"
+                ],
+                correct: 0,
+                feedback: "Epididimite e prostatite são complicações sérias que podem resultar da gonorreia não tratada."
+            },
+            {
+                question: "Que grupo costuma apresentar maior incidência de gonorreia por fatores comportamentais?",
+                options: [
+                    "Jovens sexualmente ativos com múltiplos parceiros",
+                    "Idosos sedentários",
+                    "Pessoas que trabalham em escritórios",
+                    "Atletas profissionais de resistência"
+                ],
+                correct: 0,
+                feedback: "Jovens sexualmente ativos com múltiplos parceiros apresentam maior risco devido a fatores comportamentais."
+            },
+            {
+                question: "Campanhas de vacinação e acesso a serviços de saúde podem reduzir indiretamente o risco de ISTs?",
+                options: [
+                    "Verdade — campanhas e acesso a serviços afetam comportamento e cuidados",
+                    "Mito — vacinas não têm nenhuma relação com DSTs",
+                    "Verdade apenas para crianças menores de 5 anos",
+                    "Mito, a menos que a vacina seja contra bactérias"
+                ],
+                correct: 0,
+                feedback: "Sim! Campanhas de saúde têm impacto positivo no comportamento preventivo da população."
+            }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const elQuestion = document.getElementById('question');
+        const elOptions  = document.getElementById('options');
+        const elScore    = document.getElementById('score');
+        const elQuestionNumber = document.getElementById('questionNumber');
+        const elFeedback = document.getElementById('feedback');
+        const elNext     = document.getElementById('nextBtn');
+        const elRestart  = document.getElementById('restartBtn');
+        const elProgress = document.getElementById('progressBar');
+        const elProgressPercent = document.getElementById('progressPercent');
+
+        function shuffle(arr){
+            return arr
+                .map(v => ({v, r: Math.random()}))
+                .sort((a,b) => a.r - b.r)
+                .map(a => a.v);
+        }
+
+        function loadQuestion(){
+            answered = false;
+            const q = questions[currentIndex];
+            elQuestion.textContent = q.question;
+            elFeedback.textContent = '';
+            elFeedback.className = 'feedback';
+            elScore.textContent = score;
+            elQuestionNumber.textContent = `${currentIndex + 1}/${questions.length}`;
+
+            const progress = Math.round((currentIndex / questions.length) * 100);
+            elProgress.style.width = `${progress}%`;
+            elProgressPercent.textContent = `${progress}%`;
+
+            const shuffled = shuffle(q.options);
+            const correctText = q.options[q.correct];
+            const correctPos = shuffled.indexOf(correctText);
+
+            elOptions.innerHTML = '';
+            shuffled.forEach((optText, pos) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn';
+                btn.textContent = optText;
+                btn.onclick = () => handleAnswer(pos === correctPos, q.feedback, correctText, btn, shuffled, correctPos);
+                elOptions.appendChild(btn);
+            });
+
+            elNext.style.display = 'none';
+        }
+
+        function handleAnswer(isCorrect, feedbackText, correctText, clickedBtn, shuffled, correctPos){
+            if(answered) return;
+            answered = true;
+
+            const allBtns = elOptions.querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            if(isCorrect){
+                score++;
+                clickedBtn.classList.add('correct');
+                elFeedback.className = 'feedback success';
+                elFeedback.textContent = `✓ Correto! ${feedbackText}`;
+                elScore.textContent = score;
+                elNext.style.display = 'inline-block';
+            } else {
+                clickedBtn.classList.add('wrong');
+                allBtns[correctPos].classList.add('correct');
+                elFeedback.className = 'feedback error';
+                elFeedback.textContent = `✗ Ops! A resposta correta é: "${correctText}". ${feedbackText}`;
+                setTimeout(() => nextQuestion(), 3000);
+            }
+        }
+
+        function nextQuestion(){
+            currentIndex++;
+            if(currentIndex < questions.length){
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz(){
+            const percentage = Math.round((score / questions.length) * 100);
+            let icon, message, badgeClass, badgeText;
+            
+            if(percentage >= 90) {
+                icon = '🏆';
+                message = 'Excelente!';
+                badgeClass = 'style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;"';
+                badgeText = 'Expert em Prevenção';
+            } else if(percentage >= 70) {
+                icon = '🎯';
+                message = 'Muito bem!';
+                badgeClass = 'style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;"';
+                badgeText = 'Bom conhecimento';
+            } else if(percentage >= 50) {
+                icon = '📚';
+                message = 'Bom trabalho!';
+                badgeClass = 'style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;"';
+                badgeText = 'Continue estudando';
+            } else {
+                icon = '💪';
+                message = 'Continue aprendendo!';
+                badgeClass = 'style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333;"';
+                badgeText = 'Pratique mais';
+            }
+
+            document.querySelector('.question-card').innerHTML = `
+                <div class="completion-card">
+                    <div class="completion-icon">${icon}</div>
+                    <div class="completion-title">${message}</div>
+                    <div class="completion-score">Você acertou <strong>${score}</strong> de <strong>${questions.length}</strong> questões (${percentage}%)</div>
+                    <div class="performance-badge" ${badgeClass}>${badgeText}</div>
+                    <p style="margin-top: 25px; color: #666; line-height: 1.6;">
+                        Parabéns por investir tempo aprendendo sobre prevenção! 
+                        Conhecimento é a melhor forma de cuidar da sua saúde. 🩺
+                    </p>
+                </div>
+            `;
+            elOptions.innerHTML = '';
+            elFeedback.style.display = 'none';
+            elProgress.style.width = '100%';
+            elProgressPercent.textContent = '100%';
+            elNext.style.display = 'none';
+        }
+
+        function restart(){
+            currentIndex = 0;
+            score = 0;
+            answered = false;
+            elFeedback.style.display = 'block';
+            document.querySelector('.question-card').innerHTML = '<div class="question" id="question"></div>';
+            window.elQuestion = document.getElementById('question');
+            loadQuestion();
+        }
+
+        elNext.addEventListener('click', () => {
+            if(!answered) return;
+            nextQuestion();
+        });
+        elRestart.addEventListener('click', restart);
+
+        loadQuestion();
+    </script>
+</body>
+</html>
